@@ -52,7 +52,10 @@ bool SaveHandler::create(const std::string &player_name)
   this->unload();
   this->save_data.name = player_name;
   this->save_data.money = 10;
-  // this->save_data.timestamp = SDL_DateTime{};
+
+  SDL_Time time;
+  SDL_GetCurrentTime(&time);
+  SDL_TimeToDateTime(time, &this->save_data.timestamp, true);
 
   // Owned cars
   this->save_data.selected_car = 0;
@@ -237,7 +240,9 @@ bool SaveHandler::create(const std::string &player_name)
 
   this->save_data.track_count = 8;  // This should not be hard coded in the final release
   this->save_data.best_finish_position = (uint32_t *) calloc(this->save_data.track_count, sizeof(uint32_t));
-  std::memset(this->save_data.best_finish_position, 7, this->save_data.track_count * sizeof(uint32_t));
+  for (size_t i = 0; i < this->save_data.track_count; i++) {
+    this->save_data.best_finish_position[i] = 7;
+  }
   this->save_data.time_trial_track_count = 8;  // This should not be hard coded in the final release
   this->save_data.time_trial_beaten = (bool *) calloc(this->save_data.time_trial_track_count, sizeof(bool));
   std::memset(this->save_data.time_trial_beaten, false, this->save_data.time_trial_track_count * sizeof(bool));
