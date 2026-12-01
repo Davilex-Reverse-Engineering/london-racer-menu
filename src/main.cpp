@@ -67,6 +67,10 @@ int main(int argc, char** argv) {
   SaveHandler save_handler;
   if (!save_handler.load()) {
     SDL_Log("Could not load save data");
+    save_handler.create("Player");
+    save_handler.write();
+  } else {
+    SDL_Log("Loaded save data");
   }
 
   InputManager input_manager = InputManager(renderer);

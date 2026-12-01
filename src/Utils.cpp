@@ -60,7 +60,7 @@ std::string Utils::Windows1252ToString(void * windows_1252_string, size_t length
   char * target_start = target;
 
   size_t iconv_result = SDL_iconv(iconv, (const char **)&original, &inbytesleft, &target, &outbytesleft);
-  if (iconv_result == 0) {
+  if (iconv_result <= length * 3) {
     std::string result = std::string((char *)target_start, length);
     free(target_start);
     SDL_iconv_close(iconv);
@@ -116,7 +116,7 @@ void * Utils::stringToWindows1252(std::string &input_string, uint8_t *output_len
   void * target_start = target;
 
   size_t iconv_result = SDL_iconv(iconv, &original, &inbytesleft, (char **)&target, &outbytesleft);
-  if (iconv_result == 0) {
+  if (iconv_result <= 32) {
     if (output_length) {
       *output_length = 32 - outbytesleft;
     }

@@ -32,6 +32,223 @@ bool SaveHandler::load()
 
 bool SaveHandler::write()
 {
+  if (!this->loaded) {
+    SDL_Log("Save data not loaded, cannot write");
+    return false;
+  }
+  SDL_IOStream * stream = SDL_IOFromFile(Utils::getFullPath(this->file_name).c_str(), "wb");
+  if (stream == NULL) {
+    SDL_Log("Could not create file Current.rcr as stream");
+    return false;
+  }
+  bool result = this->writeSaveData(stream);
+  SDL_CloseIO(stream);
+
+  return result;
+}
+
+bool SaveHandler::create(const std::string &player_name)
+{
+  this->unload();
+  this->save_data.name = player_name;
+  this->save_data.money = 10;
+  // this->save_data.timestamp = SDL_DateTime{};
+
+  // Owned cars
+  this->save_data.selected_car = 0;
+  this->save_data.owned_car_count = 1;
+
+  this->save_data.owned_cars = (OwnedCar *) calloc(this->save_data.owned_car_count , sizeof(OwnedCar));
+  this->save_data.owned_cars[0].damage_percentage = 0;
+  this->save_data.owned_cars[0].engine_upgraded = false;
+  this->save_data.owned_cars[0].tires_upgraded = false;
+  this->save_data.owned_cars[0].nitrous_upgraded = false;
+  this->save_data.owned_cars[0].brakes_upgraded = false;
+  this->save_data.owned_cars[0].gearbox_upgraded = false;
+  this->save_data.owned_cars[0].league = 0;
+  this->save_data.owned_cars[0].car_id = 0;
+
+  // Settings
+  this->save_data.settings.resolution_id = 3;  // This is a change from the original game
+  this->save_data.settings.sound_fx_volume = 100;
+  this->save_data.settings.music_volume = 60;
+  this->save_data.settings.police_volume = 100;
+  this->save_data.settings.sound_fx_enabled = true;
+  this->save_data.settings.music_enabled = true;
+  this->save_data.settings.mystery_value1 = 1;
+  this->save_data.settings.mystery_value2 = 1;
+  this->save_data.settings.info_screen_enabled = true;
+  this->save_data.settings.mystery_value3 = 1;
+  this->save_data.settings.police_sound_enabled = true;
+  this->save_data.settings.keycode_accelerate = 38;
+  this->save_data.settings.keycode_brake = 40;
+  this->save_data.settings.keycode_left = 37;
+  this->save_data.settings.keycode_right = 39;
+  this->save_data.settings.keycode_boost = 17;
+  this->save_data.settings.keycode_handbrake = 18;
+  this->save_data.settings.keycode_horn = 32;
+  this->save_data.settings.input_method = 1;
+  this->save_data.settings.steering_sensitivity = 50;
+  this->save_data.current_league = 0;
+
+  // League general
+  this->save_data.all_leagues_completed = false;
+  this->save_data.league1_unlocked = false;
+  this->save_data.league2_unlocked = false;
+  this->save_data.league_introduction_watched = false;
+  this->save_data.league_to_show_introduction_for = 0;
+  this->save_data.unknown1[0] = 0;
+  this->save_data.unknown1[1] = 0;
+  this->save_data.unknown1[2] = 0;
+  this->save_data.races_completed_in_current_league = 0;
+  this->save_data.unknown2[0] = 0;
+  this->save_data.unknown2[1] = 0;
+  this->save_data.unknown2[2] = 0;
+  this->save_data.league_has_race[0] = 1;
+  this->save_data.league_has_race[1] = 1;
+  this->save_data.league_has_race[2] = 1;
+  this->save_data.league_has_race[3] = 1;
+  this->save_data.league_has_race[4] = 1;
+  this->save_data.league_has_race[5] = 1;
+  this->save_data.league_has_race[6] = 0;
+  this->save_data.league_has_race[7] = 0;
+  this->save_data.league_has_race[8] = 0;
+  this->save_data.league_has_race[9] = 0;
+
+  // League 0
+  this->save_data.league0.record_count = 0;
+  this->save_data.league0.race_records = nullptr;
+  this->save_data.league0.racer_count = 0;
+  this->save_data.league0.unknown1 = 0;
+  this->save_data.league0.unknown2 = 0;
+  this->save_data.league0.unknown3 = 0;
+  this->save_data.league0.league_points_entries = nullptr;
+  this->save_data.league0.unknown4 = 0;
+  this->save_data.league0.unknown5 = 1;
+  this->save_data.league0.track_total_count = 0;
+  this->save_data.league0.unknown6[0] = 1;
+  this->save_data.league0.unknown6[1] = 1;
+  this->save_data.league0.unknown6[2] = 1;
+  this->save_data.league0.unknown6[3] = 1;
+  this->save_data.league0.unknown6[4] = 1;
+  this->save_data.league0.unknown6[5] = 1;
+  this->save_data.league0.unknown6[6] = 0;
+  this->save_data.league0.unknown6[7] = 0;
+  this->save_data.league0.unknown6[8] = 0;
+  this->save_data.league0.unknown6[9] = 0;
+
+  // League 1
+  this->save_data.league1.record_count = 0;
+  this->save_data.league1.race_records = nullptr;
+  this->save_data.league1.racer_count = 0;
+  this->save_data.league1.unknown1 = 0;
+  this->save_data.league1.unknown2 = 0;
+  this->save_data.league1.unknown3 = 0;
+  this->save_data.league1.league_points_entries = nullptr;
+  this->save_data.league1.unknown4 = 0;
+  this->save_data.league1.unknown5 = 2;
+  this->save_data.league1.track_total_count = 0;
+  this->save_data.league1.unknown6[0] = 1;
+  this->save_data.league1.unknown6[1] = 1;
+  this->save_data.league1.unknown6[2] = 1;
+  this->save_data.league1.unknown6[3] = 1;
+  this->save_data.league1.unknown6[4] = 1;
+  this->save_data.league1.unknown6[5] = 1;
+  this->save_data.league1.unknown6[6] = 0;
+  this->save_data.league1.unknown6[7] = 0;
+  this->save_data.league1.unknown6[8] = 0;
+  this->save_data.league1.unknown6[9] = 0;
+
+  // League 2
+  this->save_data.league2.record_count = 0;
+  this->save_data.league2.race_records = nullptr;
+  this->save_data.league2.racer_count = 0;
+  this->save_data.league2.unknown1 = 0;
+  this->save_data.league2.unknown2 = 0;
+  this->save_data.league2.unknown3 = 0;
+  this->save_data.league2.league_points_entries = nullptr;
+  this->save_data.league2.unknown4 = 0;
+  this->save_data.league2.unknown5 = 0;
+  this->save_data.league2.track_total_count = 0;
+  this->save_data.league2.unknown6[0] = 0;
+  this->save_data.league2.unknown6[1] = 0;
+  this->save_data.league2.unknown6[2] = 0;
+  this->save_data.league2.unknown6[3] = 0;
+  this->save_data.league2.unknown6[4] = 3;
+  this->save_data.league2.unknown6[5] = 0;
+  this->save_data.league2.unknown6[6] = 0;
+  this->save_data.league2.unknown6[7] = 0;
+  this->save_data.league2.unknown6[8] = 0;
+  this->save_data.league2.unknown6[9] = 0;
+
+
+  this->save_data.unknown3[0] = 0;
+  this->save_data.unknown3[1] = 0;
+  this->save_data.unknown3[2] = 0;
+  this->save_data.unknown3[3] = 0;
+  this->save_data.unknown3[4] = 0;
+  this->save_data.unknown3[5] = 0;
+  this->save_data.unknown4 = 0;
+  this->save_data.unknown5 = 0;
+
+  this->save_data.league0_car_unlocked[0] = 1;
+  this->save_data.league0_car_unlocked[1] = 1;
+  this->save_data.league0_car_unlocked[2] = 0;
+  this->save_data.league0_car_unlocked[3] = 0;
+  this->save_data.league0_car_unlocked[4] = 0;
+  this->save_data.league0_car_unlocked[5] = 0;
+  this->save_data.league0_car_unlocked[6] = 0;
+  this->save_data.league0_car_unlocked[7] = 0;
+  this->save_data.league0_car_unlocked[8] = 0;
+  this->save_data.league0_car_unlocked[9] = 0;
+
+  this->save_data.league1_car_unlocked[0] = 1;
+  this->save_data.league1_car_unlocked[1] = 1;
+  this->save_data.league1_car_unlocked[2] = 0;
+  this->save_data.league1_car_unlocked[3] = 0;
+  this->save_data.league1_car_unlocked[4] = 0;
+  this->save_data.league1_car_unlocked[5] = 0;
+  this->save_data.league1_car_unlocked[6] = 0;
+  this->save_data.league1_car_unlocked[7] = 0;
+  this->save_data.league1_car_unlocked[8] = 0;
+  this->save_data.league1_car_unlocked[9] = 0;
+
+  this->save_data.league2_car_unlocked[0] = 1;
+  this->save_data.league2_car_unlocked[1] = 1;
+  this->save_data.league2_car_unlocked[2] = 0;
+  this->save_data.league2_car_unlocked[3] = 0;
+  this->save_data.league2_car_unlocked[4] = 0;
+  this->save_data.league2_car_unlocked[5] = 0;
+  this->save_data.league2_car_unlocked[6] = 0;
+  this->save_data.league2_car_unlocked[7] = 0;
+  this->save_data.league2_car_unlocked[8] = 0;
+  this->save_data.league2_car_unlocked[9] = 0;
+
+  this->save_data.track_to_unlock_count = 8;  // This should not be hard coded in the final release
+  this->save_data.track_unlocked = (bool *) calloc(this->save_data.track_to_unlock_count, sizeof(bool));
+  this->save_data.track_unlocked[0] = true;
+  this->save_data.track_unlocked[1] = true;
+  this->save_data.track_unlocked[2] = true;
+  this->save_data.track_unlocked[3] = true;
+  this->save_data.track_unlocked[4] = true;
+  this->save_data.track_unlocked[5] = true;
+  this->save_data.track_unlocked[6] = false;
+  this->save_data.track_unlocked[7] = false;
+
+  this->save_data.track_count = 8;  // This should not be hard coded in the final release
+  this->save_data.best_finish_position = (uint32_t *) calloc(this->save_data.track_count, sizeof(uint32_t));
+  std::memset(this->save_data.best_finish_position, 7, this->save_data.track_count * sizeof(uint32_t));
+  this->save_data.time_trial_track_count = 8;  // This should not be hard coded in the final release
+  this->save_data.time_trial_beaten = (bool *) calloc(this->save_data.time_trial_track_count, sizeof(bool));
+  std::memset(this->save_data.time_trial_beaten, false, this->save_data.time_trial_track_count * sizeof(bool));
+  
+  
+  this->save_data.last_race_records.racer_count = 0;
+  this->save_data.last_race_records.records = nullptr;
+  this->save_data.last_race_records.lap_count = 0;
+  this->save_data.last_race_records.player_lap_times = nullptr;
+
+  this->loaded = true;
   return false;
 }
 

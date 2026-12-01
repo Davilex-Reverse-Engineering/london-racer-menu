@@ -14,6 +14,7 @@ public:
 
   bool load();
   bool write();
+  bool create(const std::string &player_name);
 
 private:
   const std::string file_name = "Current.rcr";
