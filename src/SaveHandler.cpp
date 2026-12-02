@@ -36,6 +36,7 @@ bool SaveHandler::write()
     SDL_Log("Save data not loaded, cannot write");
     return false;
   }
+  this->updateTimestamp();
   SDL_IOStream * stream = SDL_IOFromFile(Utils::getFullPath(this->file_name).c_str(), "wb");
   if (stream == NULL) {
     SDL_Log("Could not create file Current.rcr as stream");
@@ -53,9 +54,7 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.name = player_name;
   this->save_data.money = 10;
 
-  SDL_Time time;
-  SDL_GetCurrentTime(&time);
-  SDL_TimeToDateTime(time, &this->save_data.timestamp, true);
+  this->updateTimestamp();
 
   // Owned cars
   this->save_data.selected_car = 0;
@@ -107,18 +106,18 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.unknown2[0] = 0;
   this->save_data.unknown2[1] = 0;
   this->save_data.unknown2[2] = 0;
-  this->save_data.league_has_race[0] = 1;
-  this->save_data.league_has_race[1] = 1;
-  this->save_data.league_has_race[2] = 1;
-  this->save_data.league_has_race[3] = 1;
-  this->save_data.league_has_race[4] = 1;
-  this->save_data.league_has_race[5] = 1;
-  this->save_data.league_has_race[6] = 0;
-  this->save_data.league_has_race[7] = 0;
-  this->save_data.league_has_race[8] = 0;
-  this->save_data.league_has_race[9] = 0;
 
   // League 0
+  this->save_data.league0.unknown0[0] = 1;
+  this->save_data.league0.unknown0[1] = 1;
+  this->save_data.league0.unknown0[2] = 1;
+  this->save_data.league0.unknown0[3] = 1;
+  this->save_data.league0.unknown0[4] = 1;
+  this->save_data.league0.unknown0[5] = 1;
+  this->save_data.league0.unknown0[6] = 0;
+  this->save_data.league0.unknown0[7] = 0;
+  this->save_data.league0.unknown0[8] = 0;
+  this->save_data.league0.unknown0[9] = 0;
   this->save_data.league0.record_count = 0;
   this->save_data.league0.race_records = nullptr;
   this->save_data.league0.racer_count = 0;
@@ -129,18 +128,18 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.league0.unknown4 = 0;
   this->save_data.league0.unknown5 = 1;
   this->save_data.league0.track_total_count = 0;
-  this->save_data.league0.unknown6[0] = 1;
-  this->save_data.league0.unknown6[1] = 1;
-  this->save_data.league0.unknown6[2] = 1;
-  this->save_data.league0.unknown6[3] = 1;
-  this->save_data.league0.unknown6[4] = 1;
-  this->save_data.league0.unknown6[5] = 1;
-  this->save_data.league0.unknown6[6] = 0;
-  this->save_data.league0.unknown6[7] = 0;
-  this->save_data.league0.unknown6[8] = 0;
-  this->save_data.league0.unknown6[9] = 0;
 
   // League 1
+  this->save_data.league1.unknown0[0] = 1;
+  this->save_data.league1.unknown0[1] = 1;
+  this->save_data.league1.unknown0[2] = 1;
+  this->save_data.league1.unknown0[3] = 1;
+  this->save_data.league1.unknown0[4] = 1;
+  this->save_data.league1.unknown0[5] = 1;
+  this->save_data.league1.unknown0[6] = 0;
+  this->save_data.league1.unknown0[7] = 0;
+  this->save_data.league1.unknown0[8] = 0;
+  this->save_data.league1.unknown0[9] = 0;
   this->save_data.league1.record_count = 0;
   this->save_data.league1.race_records = nullptr;
   this->save_data.league1.racer_count = 0;
@@ -151,18 +150,18 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.league1.unknown4 = 0;
   this->save_data.league1.unknown5 = 2;
   this->save_data.league1.track_total_count = 0;
-  this->save_data.league1.unknown6[0] = 1;
-  this->save_data.league1.unknown6[1] = 1;
-  this->save_data.league1.unknown6[2] = 1;
-  this->save_data.league1.unknown6[3] = 1;
-  this->save_data.league1.unknown6[4] = 1;
-  this->save_data.league1.unknown6[5] = 1;
-  this->save_data.league1.unknown6[6] = 0;
-  this->save_data.league1.unknown6[7] = 0;
-  this->save_data.league1.unknown6[8] = 0;
-  this->save_data.league1.unknown6[9] = 0;
 
   // League 2
+  this->save_data.league2.unknown0[0] = 1;
+  this->save_data.league2.unknown0[1] = 1;
+  this->save_data.league2.unknown0[2] = 1;
+  this->save_data.league2.unknown0[3] = 1;
+  this->save_data.league2.unknown0[4] = 1;
+  this->save_data.league2.unknown0[5] = 1;
+  this->save_data.league2.unknown0[6] = 0;
+  this->save_data.league2.unknown0[7] = 0;
+  this->save_data.league2.unknown0[8] = 0;
+  this->save_data.league2.unknown0[9] = 0;
   this->save_data.league2.record_count = 0;
   this->save_data.league2.race_records = nullptr;
   this->save_data.league2.racer_count = 0;
@@ -173,17 +172,6 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.league2.unknown4 = 0;
   this->save_data.league2.unknown5 = 0;
   this->save_data.league2.track_total_count = 0;
-  this->save_data.league2.unknown6[0] = 0;
-  this->save_data.league2.unknown6[1] = 0;
-  this->save_data.league2.unknown6[2] = 0;
-  this->save_data.league2.unknown6[3] = 0;
-  this->save_data.league2.unknown6[4] = 3;
-  this->save_data.league2.unknown6[5] = 0;
-  this->save_data.league2.unknown6[6] = 0;
-  this->save_data.league2.unknown6[7] = 0;
-  this->save_data.league2.unknown6[8] = 0;
-  this->save_data.league2.unknown6[9] = 0;
-
 
   this->save_data.unknown3[0] = 0;
   this->save_data.unknown3[1] = 0;
@@ -191,6 +179,16 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.unknown3[3] = 0;
   this->save_data.unknown3[4] = 0;
   this->save_data.unknown3[5] = 0;
+  this->save_data.unknown3[6] = 0;
+  this->save_data.unknown3[7] = 0;
+  this->save_data.unknown3[8] = 0;
+  this->save_data.unknown3[9] = 0;
+  this->save_data.unknown3[10] = 0;
+  this->save_data.unknown3[11] = 0;
+  this->save_data.unknown3[12] = 0;
+  this->save_data.unknown3[13] = 0;
+  this->save_data.unknown3[14] = 0;
+  this->save_data.unknown3[15] = 0;
   this->save_data.unknown4 = 0;
   this->save_data.unknown5 = 0;
 
@@ -360,11 +358,6 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     return false;
   }
 
-  if(!SDL_ReadIO(stream, this->save_data.league_has_race, 10)) {
-    SDL_Log("Failed to read league has race list in save file");
-    return false;
-  }
-
   if(!this->readLeagueData(stream, &this->save_data.league0)) {
     SDL_Log("Failed to read league 0 data in save file");
     return false;
@@ -380,7 +373,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     return false;
   }
 
-  if(!SDL_ReadIO(stream, this->save_data.unknown3, 6)) {
+  if(!SDL_ReadIO(stream, this->save_data.unknown3, 16)) {
     SDL_Log("Failed to read unknown3 in save file");
     return false;
   }
@@ -604,13 +597,6 @@ bool SaveHandler::writeSaveData(SDL_IOStream *stream)
     return false;
   }
 
-  for(int i = 0; i < 10; i++) {
-    if(!SDL_WriteU8(stream, this->save_data.league_has_race[i])) {
-      SDL_Log("Failed to write league has race list in save file");
-      return false;
-    }
-  }
-
   if(!this->writeLeagueData(stream, &this->save_data.league0)) {
     SDL_Log("Failed to write league 0 data in save file");
     return false;
@@ -626,7 +612,7 @@ bool SaveHandler::writeSaveData(SDL_IOStream *stream)
     return false;
   }
 
-  if(!SDL_WriteIO(stream, this->save_data.unknown3, 6)) {
+  if(!SDL_WriteIO(stream, this->save_data.unknown3, 16)) {
     SDL_Log("Failed to write unknown3 in save file");
     return false;
   }
@@ -1283,6 +1269,11 @@ bool SaveHandler::writeLeaguePointsEntry(SDL_IOStream *stream, LeaguePointsEntry
 
 bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
 {
+  if(!SDL_ReadIO(stream, &league_data->unknown0, 10)) {
+    SDL_Log("Failed to get unknown0 from league data");
+    return false;
+  }
+
   if(!SDL_ReadU32LE(stream, &league_data->record_count)) {
     SDL_Log("Failed to get record count from league data");
     return false;
@@ -1392,24 +1383,16 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     return false;
   }
 
-  if(!SDL_ReadIO(stream, &league_data->unknown6, 10)) {
-    SDL_Log("Failed to get unknown6 from league data");
-    if (league_data->race_records) {
-      free(league_data->race_records);
-      league_data->race_records = nullptr;
-    }
-    if (league_data->league_points_entries) {
-      free(league_data->league_points_entries);
-      league_data->league_points_entries = nullptr;
-    }
-    return false;
-  }
-
   return true;
 }
 
 bool SaveHandler::writeLeagueData(SDL_IOStream *stream, LeagueData *league_data)
 {
+  if(!SDL_WriteIO(stream, &league_data->unknown0, 10)) {
+    SDL_Log("Failed to write unknown0 to league data");
+    return false;
+  }
+
   if(!SDL_WriteU32LE(stream, league_data->record_count)) {
     SDL_Log("Failed to write record count to league data");
     return false;
@@ -1461,11 +1444,6 @@ bool SaveHandler::writeLeagueData(SDL_IOStream *stream, LeagueData *league_data)
 
   if(!SDL_WriteU32LE(stream, league_data->track_total_count)) {
     SDL_Log("Failed to write track total count to league data");
-    return false;
-  }
-
-  if(!SDL_WriteIO(stream, &league_data->unknown6, 10)) {
-    SDL_Log("Failed to write unknown6 to league data");
     return false;
   }
 
@@ -1600,4 +1578,17 @@ bool SaveHandler::writeTimestamp(SDL_IOStream *stream)
   }
 
   return true;
+}
+
+void SaveHandler::updateTimestamp()
+{
+  SDL_Time time;
+  if(!SDL_GetCurrentTime(&time)) {
+    SDL_Log("Could not get current time: %s", SDL_GetError());
+    return;
+  }
+  if(!SDL_TimeToDateTime(time, &this->save_data.timestamp, true)) {
+    SDL_Log("Could not convert current time to date time: %s", SDL_GetError());
+    return;
+  }
 }

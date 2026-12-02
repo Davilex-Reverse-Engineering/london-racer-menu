@@ -78,6 +78,7 @@ private:
   } LeaguePointsEntry;
 
   typedef struct LeagueData {
+    uint8_t unknown0[10];
     uint32_t record_count;
     RaceRecords * race_records;
     uint8_t racer_count;
@@ -88,7 +89,6 @@ private:
     uint32_t unknown4;
     uint32_t unknown5;
     uint32_t track_total_count;
-    uint8_t unknown6[10];
   } LeagueData;
 
   typedef struct SaveData {
@@ -108,11 +108,10 @@ private:
     uint8_t unknown1[3];  // This seems to always be filled with 0s
     uint8_t races_completed_in_current_league;
     uint8_t unknown2[3];
-    uint8_t league_has_race[10];  // List of the same amount of true values at the league has races, wrong too
     LeagueData league0;
     LeagueData league1;
     LeagueData league2;
-    uint8_t unknown3[6];
+    uint8_t unknown3[16];
     uint32_t unknown4;
     uint32_t unknown5;
     uint8_t league0_car_unlocked[CAR_COUNT];
@@ -152,6 +151,8 @@ private:
   bool writeName(SDL_IOStream * stream, std::string &input_string);
   bool readTimestamp(SDL_IOStream * stream);
   bool writeTimestamp(SDL_IOStream * stream);
+
+  void updateTimestamp();
 
 };
 

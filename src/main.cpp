@@ -95,9 +95,10 @@ int main(int argc, char** argv) {
     SDL_RenderPresent(renderer);
   }
 
-  // Save the 2 ini files which the menu edits
+  // Save the 2 ini files and the save data which the menu edits
   menu_ini_handler.write();
   game_ini_handler.write();
+  save_handler.write();
 
   // Cleanup
   SDL_DestroyRenderer(renderer);
