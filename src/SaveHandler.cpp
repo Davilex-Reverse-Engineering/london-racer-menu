@@ -413,7 +413,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
   }
   #ifdef DEBUG
     for(size_t i = 0; i < CAR_COUNT; i++) {
-      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 0 car unlocked[%lu]: %u", i, this->save_data.league0_car_unlocked[i]);
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 0 car unlocked[%lu]: %s", i, this->save_data.league0_car_unlocked[i] ? "true" : "false");
     }
   #endif
 
@@ -423,7 +423,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
   }
   #ifdef DEBUG
     for(size_t i = 0; i < CAR_COUNT; i++) {
-      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 1 car unlocked[%lu]: %u", i, this->save_data.league1_car_unlocked[i]);
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 1 car unlocked[%lu]: %s", i, this->save_data.league1_car_unlocked[i] ? "true" : "false");
     }
   #endif
 
@@ -433,7 +433,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
   }
   #ifdef DEBUG
     for(size_t i = 0; i < CAR_COUNT; i++) {
-      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 2 car unlocked[%lu]: %u", i, this->save_data.league2_car_unlocked[i]);
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 2 car unlocked[%lu]: %s", i, this->save_data.league2_car_unlocked[i] ? "true" : "false");
     }
   #endif
 
@@ -451,7 +451,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
         this->save_data.track_unlocked = nullptr;
         return false;
       }
-      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read track unlocked[%lu]: %u", i, this->save_data.track_unlocked[i]);
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read track unlocked[%lu]: %s", i, this->save_data.track_unlocked[i] ? "true" : "false");
     }
   } else {
     SDL_Log("For some reason there is no track unlock information in the save data");
@@ -516,7 +516,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
         this->save_data.time_trial_beaten = nullptr;
         return false;
       }
-      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read time trial beaten[%lu]: %u", i, this->save_data.time_trial_beaten[i]);
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read time trial beaten[%lu]: %s", i, this->save_data.time_trial_beaten[i] ? "true" : "false");
     }
   } else {
     SDL_Log("For some reason there are no time trials beaten information in the save data");
@@ -934,13 +934,13 @@ bool SaveHandler::readSettings(SDL_IOStream *stream)
     SDL_Log("Failed to get if sound effects are enabled from settings");
     return false;
   }
-  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read sound fx enabled: %u", settings->sound_fx_enabled);
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read sound fx enabled: %s", settings->sound_fx_enabled ? "true" : "false");
 
   if(!Utils::readBoolean(stream, &settings->music_enabled)) {
     SDL_Log("Failed to get if music is enabled from settings");
     return false;
   }
-  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read music enabled: %u", settings->music_enabled);
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read music enabled: %s", settings->music_enabled ? "true" : "false");
 
   if(!SDL_ReadU8(stream, &settings->mystery_value1)) {
     SDL_Log("Failed to get mystery value 1 from settings");
@@ -958,7 +958,7 @@ bool SaveHandler::readSettings(SDL_IOStream *stream)
     SDL_Log("Failed to get if info screen is enabled from settings");
     return false;
   }
-  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read info screen enabled: %u", settings->info_screen_enabled);
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read info screen enabled: %s", settings->info_screen_enabled ? "true" : "false");
 
   if(!SDL_ReadU8(stream, &settings->mystery_value3)) {
     SDL_Log("Failed to get mystery value 3 from settings");
@@ -970,7 +970,7 @@ bool SaveHandler::readSettings(SDL_IOStream *stream)
     SDL_Log("Failed to get if police sound is enabled from settings");
     return false;
   }
-  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read police sound enabled: %u", settings->police_sound_enabled);
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read police sound enabled: %s", settings->police_sound_enabled ? "true" : "false");
 
   if(!SDL_ReadU32LE(stream, &settings->keycode_accelerate)) {
     SDL_Log("Failed to get accelerate keycode from settings");
@@ -1145,7 +1145,7 @@ bool SaveHandler::readRaceRecordEntry(SDL_IOStream *stream, RaceRecordEntry *rac
     SDL_Log("Failed to get if record entry is for a player");
     return false;
   }
-  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record entry is player: %u", race_record_entry->is_player);
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record entry is player: %s", race_record_entry->is_player ? "true" : "false");
 
   if(!SDL_ReadU32LE(stream, &race_record_entry->position)) {
     SDL_Log("Failed to get position from record entry");
