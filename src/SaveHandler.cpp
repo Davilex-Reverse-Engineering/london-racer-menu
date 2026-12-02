@@ -1578,7 +1578,7 @@ bool SaveHandler::readTimestamp(SDL_IOStream *stream) {
   // Conversion from OLE automation format to unix timestamp
   // There is a 25569 day difference between unix timestamps and OLE automation format
   SDL_Time timestamp = (ole_timestamp - 25569.0) * 24.0 * 3600.0 * 1e9;
-  SDL_TimeToDateTime(timestamp, &this->save_data.timestamp, false);
+  SDL_TimeToDateTime(timestamp, &this->save_data.timestamp, true);
   SDL_Log("%02d/%02d/%d %02d:%02d:%02d", this->save_data.timestamp.day, this->save_data.timestamp.month, this->save_data.timestamp.year, this->save_data.timestamp.hour, this->save_data.timestamp.minute, this->save_data.timestamp.second);
   return true;
 }
