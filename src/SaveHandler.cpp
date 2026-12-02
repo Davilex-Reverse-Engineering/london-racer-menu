@@ -227,8 +227,8 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.league2_car_unlocked[8] = 0;
   this->save_data.league2_car_unlocked[9] = 0;
 
-  this->save_data.track_to_unlock_count = 8;  // This should not be hard coded in the final release
-  this->save_data.track_unlocked = (bool *) calloc(this->save_data.track_to_unlock_count, sizeof(bool));
+  this->save_data.track_count = 8;  // This should not be hard coded in the final release
+  this->save_data.track_unlocked = (bool *) calloc(this->save_data.track_count, sizeof(bool));
   this->save_data.track_unlocked[0] = true;
   this->save_data.track_unlocked[1] = true;
   this->save_data.track_unlocked[2] = true;
@@ -238,14 +238,12 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.track_unlocked[6] = false;
   this->save_data.track_unlocked[7] = false;
 
-  this->save_data.track_count = 8;  // This should not be hard coded in the final release
   this->save_data.best_finish_position = (uint32_t *) calloc(this->save_data.track_count, sizeof(uint32_t));
   for (size_t i = 0; i < this->save_data.track_count; i++) {
     this->save_data.best_finish_position[i] = 7;
   }
-  this->save_data.time_trial_track_count = 8;  // This should not be hard coded in the final release
-  this->save_data.time_trial_beaten = (bool *) calloc(this->save_data.time_trial_track_count, sizeof(bool));
-  std::memset(this->save_data.time_trial_beaten, false, this->save_data.time_trial_track_count * sizeof(bool));
+  this->save_data.time_trial_beaten = (bool *) calloc(this->save_data.track_count, sizeof(bool));
+  std::memset(this->save_data.time_trial_beaten, false, this->save_data.track_count * sizeof(bool));
   
   
   this->save_data.last_race_records.racer_count = 0;
@@ -412,13 +410,13 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     return false;
   }
 
-  if(!SDL_ReadU32LE(stream, &this->save_data.track_to_unlock_count)) {
+  if(!SDL_ReadU32LE(stream, &this->save_data.track_count)) {
     SDL_Log("Failed to read track to unlock count in save file");
     return false;
   }
-  if(this->save_data.track_to_unlock_count > 0) {
-    this->save_data.track_unlocked = (bool *) calloc(this->save_data.track_to_unlock_count, sizeof(bool));
-    for(size_t i = 0; i < this->save_data.track_to_unlock_count; i++) {
+  if(this->save_data.track_count > 0) {
+    this->save_data.track_unlocked = (bool *) calloc(this->save_data.track_count, sizeof(bool));
+    for(size_t i = 0; i < this->save_data.track_count; i++) {
       if(!Utils::readBoolean(stream, &this->save_data.track_unlocked[i])) {
         SDL_Log("Failed to load if track %lu was unlocked from save data", i);
         free(this->save_data.track_unlocked);
@@ -431,7 +429,8 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     this->save_data.track_unlocked = nullptr;
   }
 
-  if(!SDL_ReadU32LE(stream, &this->save_data.track_count)) {
+  uint32_t temp_track_count = 0;
+  if(!SDL_ReadU32LE(stream, &temp_track_count) || temp_track_count != this->save_data.track_count) {
     SDL_Log("Failed to read track count in save file");
     if(this->save_data.track_unlocked) {
       free(this->save_data.track_unlocked);
@@ -440,7 +439,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     return false;
   }
   if(this->save_data.track_count > 0) {
-    this->save_data.best_finish_position = (uint32_t *) calloc(this->save_data.track_to_unlock_count, sizeof(uint32_t));
+    this->save_data.best_finish_position = (uint32_t *) calloc(this->save_data.track_count, sizeof(uint32_t));
     for(size_t i = 0; i < this->save_data.track_count; i++) {
       if(!SDL_ReadU32LE(stream, &this->save_data.best_finish_position[i])) {
         SDL_Log("Failed to load best finish position for track %lu from save data", i);
@@ -458,7 +457,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     this->save_data.best_finish_position = nullptr;
   }
 
-  if(!SDL_ReadU32LE(stream, &this->save_data.time_trial_track_count)) {
+  if(!SDL_ReadU32LE(stream, &temp_track_count) || temp_track_count != this->save_data.track_count) {
     SDL_Log("Failed to read track count in save file");
     if(this->save_data.track_unlocked) {
       free(this->save_data.track_unlocked);
@@ -470,9 +469,9 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     }
     return false;
   }
-  if(this->save_data.time_trial_track_count > 0) {
-    this->save_data.time_trial_beaten = (bool *) calloc(this->save_data.time_trial_track_count, sizeof(bool));
-    for(size_t i = 0; i < this->save_data.time_trial_track_count; i++) {
+  if(this->save_data.track_count > 0) {
+    this->save_data.time_trial_beaten = (bool *) calloc(this->save_data.track_count, sizeof(bool));
+    for(size_t i = 0; i < this->save_data.track_count; i++) {
       if(!Utils::readBoolean(stream, &this->save_data.time_trial_beaten[i])) {
         SDL_Log("Failed to load if track %lu was beaten in time trial from save data", i);
         if(this->save_data.track_unlocked) {
@@ -663,12 +662,12 @@ bool SaveHandler::writeSaveData(SDL_IOStream *stream)
     }
   }
 
-  if(!SDL_WriteU32LE(stream, this->save_data.track_to_unlock_count)) {
+  if(!SDL_WriteU32LE(stream, this->save_data.track_count)) {
     SDL_Log("Failed to write track to unlock count in save file");
     return false;
   }
 
-  for(size_t i = 0; i < this->save_data.track_to_unlock_count; i++) {
+  for(size_t i = 0; i < this->save_data.track_count; i++) {
     if(!SDL_WriteU8(stream, (uint8_t) this->save_data.track_unlocked[i])) {
       SDL_Log("Failed to write if track %lu was unlocked to save data", i);
       return false;
@@ -687,12 +686,12 @@ bool SaveHandler::writeSaveData(SDL_IOStream *stream)
     }
   }
 
-  if(!SDL_WriteU32LE(stream, this->save_data.time_trial_track_count)) {
+  if(!SDL_WriteU32LE(stream, this->save_data.track_count)) {
     SDL_Log("Failed to write time trial track count in save file");
     return false;
   }
 
-  for(size_t i = 0; i < this->save_data.time_trial_track_count; i++) {
+  for(size_t i = 0; i < this->save_data.track_count; i++) {
     if(!SDL_WriteU8(stream, (uint8_t) this->save_data.time_trial_beaten[i])) {
       SDL_Log("Failed to write if track %lu was beaten in time trial to save data", i);
       return false;

@@ -100,7 +100,7 @@ private:
     OwnedCar * owned_cars;
     Settings settings;
     uint32_t current_league;  // Can be 0, 1 or 2
-    bool all_leagues_completed;
+    bool all_leagues_completed;  // This is wrong, it is true when all leagues have been completed or when a save is new
     bool league1_unlocked;
     bool league2_unlocked;
     bool league_introduction_watched;
@@ -118,11 +118,9 @@ private:
     uint8_t league0_car_unlocked[CAR_COUNT];
     uint8_t league1_car_unlocked[CAR_COUNT];
     uint8_t league2_car_unlocked[CAR_COUNT];
-    uint32_t track_to_unlock_count;
-    bool * track_unlocked;
     uint32_t track_count;
+    bool * track_unlocked;
     uint32_t * best_finish_position;
-    uint32_t time_trial_track_count;
     bool * time_trial_beaten;
     RaceRecords last_race_records;
   } SaveData;
