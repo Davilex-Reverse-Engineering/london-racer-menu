@@ -126,7 +126,7 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.league0.unknown3 = 0;
   this->save_data.league0.league_points_entries = nullptr;
   this->save_data.league0.unknown4 = 0;
-  this->save_data.league0.unknown5 = 1;
+  this->save_data.league0.league_after = 1;
   this->save_data.league0.track_total_count = 0;
 
   // League 1
@@ -148,7 +148,7 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.league1.unknown3 = 0;
   this->save_data.league1.league_points_entries = nullptr;
   this->save_data.league1.unknown4 = 0;
-  this->save_data.league1.unknown5 = 2;
+  this->save_data.league1.league_after = 2;
   this->save_data.league1.track_total_count = 0;
 
   // League 2
@@ -170,7 +170,7 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.league2.unknown3 = 0;
   this->save_data.league2.league_points_entries = nullptr;
   this->save_data.league2.unknown4 = 0;
-  this->save_data.league2.unknown5 = 0;
+  this->save_data.league2.league_after = 0;
   this->save_data.league2.track_total_count = 0;
 
   this->save_data.unknown3[0] = 0;
@@ -268,6 +268,7 @@ void SaveHandler::unload()
 
 bool SaveHandler::readSaveData(SDL_IOStream *stream)
 {
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Reading save data from stream");
   if(!this->readFileSignature(stream)) {
     SDL_Log("Failed to validate file signature in save file");
     return false;
@@ -287,6 +288,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     SDL_Log("Failed to read money in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read money: %u", this->save_data.money);
 
   if(!Utils::validatedReservedBytes(stream, 4)) {
     SDL_Log("Failed to read reserved bytes in save file");
@@ -302,6 +304,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     SDL_Log("Failed to read selected car in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read selected car: %u", this->save_data.selected_car);
 
   if(!this->readOwnedCars(stream)) {
     SDL_Log("Failed to read owned cars in save file");
@@ -317,46 +320,55 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     SDL_Log("Failed to read current league in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read current league: %u", this->save_data.current_league);
 
   if(!Utils::readBoolean(stream, &this->save_data.all_leagues_completed)) {
     SDL_Log("Failed to read if all leagues have been completed in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read all leagues completed: %s", this->save_data.all_leagues_completed ? "true" : "false");
 
   if(!Utils::readBoolean(stream, &this->save_data.league1_unlocked)) {
     SDL_Log("Failed to read if league 1 is unlocked in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 1 unlocked: %s", this->save_data.league1_unlocked ? "true" : "false");
 
   if(!Utils::readBoolean(stream, &this->save_data.league2_unlocked)) {
-    SDL_Log("Failed to read if league 1 is unlocked in save file");
+    SDL_Log("Failed to read if league 2 is unlocked in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 2 unlocked: %s", this->save_data.league2_unlocked ? "true" : "false");
 
   if(!Utils::readBoolean(stream, &this->save_data.league_introduction_watched)) {
     SDL_Log("Failed to read if the league introduction was watched in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league introduction watched: %s", this->save_data.league_introduction_watched ? "true" : "false");
 
   if(!Utils::readLeagueIdU32(stream, &this->save_data.league_to_show_introduction_for)) {
     SDL_Log("Failed to read league to show introduction for in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league to show introduction for: %u", this->save_data.league_to_show_introduction_for);
 
   if(!SDL_ReadIO(stream, this->save_data.unknown1, 3)) {
     SDL_Log("Failed to read unknown1 in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown1: %02x %02x %02x", this->save_data.unknown1[0], this->save_data.unknown1[1], this->save_data.unknown1[2]);
 
   if(!SDL_ReadU8(stream, &this->save_data.races_completed_in_current_league)) {
     SDL_Log("Failed to read races completed in current league in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read races completed in current league: %u", this->save_data.races_completed_in_current_league);
 
   if(!SDL_ReadIO(stream, this->save_data.unknown2, 3)) {
     SDL_Log("Failed to read unknown2 in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown2: %02x %02x %02x", this->save_data.unknown2[0], this->save_data.unknown2[1], this->save_data.unknown2[2]);
 
   if(!this->readLeagueData(stream, &this->save_data.league0)) {
     SDL_Log("Failed to read league 0 data in save file");
@@ -377,36 +389,59 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
     SDL_Log("Failed to read unknown3 in save file");
     return false;
   }
+  #ifdef DEBUG
+    for(size_t i = 0; i < 16; i++) {
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown3[%lu]: %02x", i, this->save_data.unknown3[i]);
+    }
+  #endif
 
   if(!SDL_ReadU32LE(stream, &this->save_data.unknown4)) {
     SDL_Log("Failed to read unknown4 in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown4: %u", this->save_data.unknown4);
 
   if(!SDL_ReadU32LE(stream, &this->save_data.unknown5)) {
     SDL_Log("Failed to read unknown5 in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown5: %u", this->save_data.unknown5);
 
   if(!SDL_ReadIO(stream, this->save_data.league0_car_unlocked, CAR_COUNT)) {
     SDL_Log("Failed to read league 0 unlocked cars in save file");
     return false;
   }
+  #ifdef DEBUG
+    for(size_t i = 0; i < CAR_COUNT; i++) {
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 0 car unlocked[%lu]: %u", i, this->save_data.league0_car_unlocked[i]);
+    }
+  #endif
 
   if(!SDL_ReadIO(stream, this->save_data.league1_car_unlocked, CAR_COUNT)) {
     SDL_Log("Failed to read league 1 unlocked cars in save file");
     return false;
   }
+  #ifdef DEBUG
+    for(size_t i = 0; i < CAR_COUNT; i++) {
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 1 car unlocked[%lu]: %u", i, this->save_data.league1_car_unlocked[i]);
+    }
+  #endif
 
   if(!SDL_ReadIO(stream, this->save_data.league2_car_unlocked, CAR_COUNT)) {
     SDL_Log("Failed to read league 2 unlocked cars in save file");
     return false;
   }
+  #ifdef DEBUG
+    for(size_t i = 0; i < CAR_COUNT; i++) {
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league 2 car unlocked[%lu]: %u", i, this->save_data.league2_car_unlocked[i]);
+    }
+  #endif
 
   if(!SDL_ReadU32LE(stream, &this->save_data.track_count)) {
     SDL_Log("Failed to read track to unlock count in save file");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read track to unlock count: %u", this->save_data.track_count);
   if(this->save_data.track_count > 0) {
     this->save_data.track_unlocked = (bool *) calloc(this->save_data.track_count, sizeof(bool));
     for(size_t i = 0; i < this->save_data.track_count; i++) {
@@ -416,6 +451,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
         this->save_data.track_unlocked = nullptr;
         return false;
       }
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read track unlocked[%lu]: %u", i, this->save_data.track_unlocked[i]);
     }
   } else {
     SDL_Log("For some reason there is no track unlock information in the save data");
@@ -444,6 +480,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
         this->save_data.best_finish_position = nullptr;
         return false;
       }
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read best finish position[%lu]: %u", i, this->save_data.best_finish_position[i]);
     }
   } else {
     SDL_Log("For some reason there are no track finish positions in the save data");
@@ -479,6 +516,7 @@ bool SaveHandler::readSaveData(SDL_IOStream *stream)
         this->save_data.time_trial_beaten = nullptr;
         return false;
       }
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read time trial beaten[%lu]: %u", i, this->save_data.time_trial_beaten[i]);
     }
   } else {
     SDL_Log("For some reason there are no time trials beaten information in the save data");
@@ -698,6 +736,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
     SDL_Log("Failed to owned car count");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read owned car count: %u", this->save_data.owned_car_count);
 
   // Do not run calloc if there are no owned cars
   if(this->save_data.owned_car_count == 0) {
@@ -726,6 +765,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
       this->save_data.owned_cars = nullptr;
       return false;
     }
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read damage percentage for owned car[%lu]: %u", i, car->damage_percentage);
     
     if(!Utils::readBoolean(stream, &car->engine_upgraded)) {
       SDL_Log("Failed to get if the engine was upgraded");
@@ -733,6 +773,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
       this->save_data.owned_cars = nullptr;
       return false;
     }
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read engine upgraded for owned car[%lu]: %s", i, car->engine_upgraded ? "true" : "false");
   
     if(!Utils::readBoolean(stream, &car->tires_upgraded)) {
       SDL_Log("Failed to get if the tires were upgraded");
@@ -740,6 +781,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
       this->save_data.owned_cars = nullptr;
       return false;
     }
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read tires upgraded for owned car[%lu]: %s", i, car->tires_upgraded ? "true" : "false");
 
     if(!Utils::readBoolean(stream, &car->nitrous_upgraded)) {
       SDL_Log("Failed to get if the nitrous was installed");
@@ -747,6 +789,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
       this->save_data.owned_cars = nullptr;
       return false;
     }
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read nitrous upgraded for owned car[%lu]: %s", i, car->nitrous_upgraded ? "true" : "false");
 
     if(!Utils::readBoolean(stream, &car->brakes_upgraded)) {
       SDL_Log("Failed to get if the brakes were upgraded");
@@ -754,6 +797,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
       this->save_data.owned_cars = nullptr;
       return false;
     }
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read brakes upgraded for owned car[%lu]: %s", i, car->brakes_upgraded ? "true" : "false");
 
     if(!Utils::readBoolean(stream, &car->gearbox_upgraded)) {
       SDL_Log("Failed to get if the gearbox was upgraded");
@@ -761,6 +805,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
       this->save_data.owned_cars = nullptr;
       return false;
     }
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read gearbox upgraded for owned car[%lu]: %s", i, car->gearbox_upgraded ? "true" : "false");
 
     if(!Utils::readLeagueIdU8(stream, &car->league)) {
       SDL_Log("Failed to get league of car");
@@ -768,6 +813,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
       this->save_data.owned_cars = nullptr;
       return false;
     }
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league for owned car[%lu]: %u", i, car->league);
 
     if(!SDL_ReadU8(stream, &car->car_id)) {
       SDL_Log("Failed to get id of car");
@@ -781,6 +827,7 @@ bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
       this->save_data.owned_cars = nullptr;
       return false;
     }
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read car id for owned car[%lu]: %u", i, car->car_id);
   }
 
   return true;
@@ -851,6 +898,7 @@ bool SaveHandler::readSettings(SDL_IOStream *stream)
     SDL_Log("Failed to get resolution id from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read resolution id: %u", settings->resolution_id);
 
   if(!SDL_ReadU32LE(stream, &settings->sound_fx_volume)) {
     SDL_Log("Failed to get sound fx volume from settings");
@@ -860,6 +908,7 @@ bool SaveHandler::readSettings(SDL_IOStream *stream)
     SDL_Log("Sound fx volume was invalid value %u", settings->sound_fx_volume);
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read sound fx volume: %u", settings->sound_fx_volume);
 
   if(!SDL_ReadU32LE(stream, &settings->music_volume)) {
     SDL_Log("Failed to get music volume from settings");
@@ -869,6 +918,7 @@ bool SaveHandler::readSettings(SDL_IOStream *stream)
     SDL_Log("Music volume was invalid value %u", settings->music_volume);
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read music volume: %u", settings->music_volume);
 
   if(!SDL_ReadU32LE(stream, &settings->police_volume)) {
     SDL_Log("Failed to get police volume from settings");
@@ -878,81 +928,97 @@ bool SaveHandler::readSettings(SDL_IOStream *stream)
     SDL_Log("Police volume was invalid value %u", settings->police_volume);
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read police volume: %u", settings->police_volume);
 
   if(!Utils::readBoolean(stream, &settings->sound_fx_enabled)) {
     SDL_Log("Failed to get if sound effects are enabled from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read sound fx enabled: %u", settings->sound_fx_enabled);
 
   if(!Utils::readBoolean(stream, &settings->music_enabled)) {
     SDL_Log("Failed to get if music is enabled from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read music enabled: %u", settings->music_enabled);
 
   if(!SDL_ReadU8(stream, &settings->mystery_value1)) {
     SDL_Log("Failed to get mystery value 1 from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read mystery value 1: %u", settings->mystery_value1);
 
   if(!SDL_ReadU8(stream, &settings->mystery_value2)) {
     SDL_Log("Failed to get mystery value 2 from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read mystery value 2: %u", settings->mystery_value2);
 
   if(!Utils::readBoolean(stream, &settings->info_screen_enabled)) {
     SDL_Log("Failed to get if info screen is enabled from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read info screen enabled: %u", settings->info_screen_enabled);
 
   if(!SDL_ReadU8(stream, &settings->mystery_value3)) {
     SDL_Log("Failed to get mystery value 3 from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read mystery value 3: %u", settings->mystery_value3);
 
   if(!Utils::readBoolean(stream, &settings->police_sound_enabled)) {
     SDL_Log("Failed to get if police sound is enabled from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read police sound enabled: %u", settings->police_sound_enabled);
 
   if(!SDL_ReadU32LE(stream, &settings->keycode_accelerate)) {
     SDL_Log("Failed to get accelerate keycode from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read accelerate keycode: %u", settings->keycode_accelerate);
 
   if(!SDL_ReadU32LE(stream, &settings->keycode_brake)) {
     SDL_Log("Failed to get brake keycode from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read brake keycode: %u", settings->keycode_brake);
 
   if(!SDL_ReadU32LE(stream, &settings->keycode_left)) {
     SDL_Log("Failed to get left keycode from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read left keycode: %u", settings->keycode_left);
 
   if(!SDL_ReadU32LE(stream, &settings->keycode_right)) {
     SDL_Log("Failed to get right keycode from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read right keycode: %u", settings->keycode_right);
 
   if(!SDL_ReadU32LE(stream, &settings->keycode_boost)) {
     SDL_Log("Failed to get boost keycode from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read boost keycode: %u", settings->keycode_boost);
 
   if(!SDL_ReadU32LE(stream, &settings->keycode_handbrake)) {
     SDL_Log("Failed to get handbrake keycode from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read handbrake keycode: %u", settings->keycode_handbrake);
 
   if(!SDL_ReadU32LE(stream, &settings->keycode_horn)) {
     SDL_Log("Failed to get horn keycode from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read horn keycode: %u", settings->keycode_horn);
 
   if(!SDL_ReadU32LE(stream, &settings->input_method)) {
     SDL_Log("Failed to get input method from settings");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read input method: %u", settings->input_method);
 
   if(!SDL_ReadU32LE(stream, &settings->steering_sensitivity)) {
     SDL_Log("Failed to get steering sensitivity from settings");
@@ -962,6 +1028,7 @@ bool SaveHandler::readSettings(SDL_IOStream *stream)
     SDL_Log("steering sensitivity was invalid value %u", settings->steering_sensitivity);
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read steering sensitivity: %u", settings->steering_sensitivity);
 
   return true;
 }
@@ -1078,21 +1145,25 @@ bool SaveHandler::readRaceRecordEntry(SDL_IOStream *stream, RaceRecordEntry *rac
     SDL_Log("Failed to get if record entry is for a player");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record entry is player: %u", race_record_entry->is_player);
 
   if(!SDL_ReadU32LE(stream, &race_record_entry->position)) {
     SDL_Log("Failed to get position from record entry");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record entry position: %u", race_record_entry->position);
 
   if(!SDL_ReadU32LE(stream, &race_record_entry->time)) {
     SDL_Log("Failed to get time from record entry");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record entry time: %u", race_record_entry->time);
 
   if(!Utils::readLeagueIdU8(stream, &race_record_entry->league)) {
     SDL_Log("Failed to get league from record entry");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record entry league: %u", race_record_entry->league);
 
   if(!SDL_ReadU8(stream, &race_record_entry->car)) {
     SDL_Log("Failed to get car from record entry");
@@ -1102,6 +1173,7 @@ bool SaveHandler::readRaceRecordEntry(SDL_IOStream *stream, RaceRecordEntry *rac
     SDL_Log("Car id %u found in record entry is invalid, failing", race_record_entry->car);
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record entry car: %u", race_record_entry->car);
 
   if(!this->readName(stream, &race_record_entry->name)) {
     SDL_Log("Failed to get name from record entry");
@@ -1152,6 +1224,7 @@ bool SaveHandler::readRaceRecords(SDL_IOStream *stream, RaceRecords *race_record
     SDL_Log("Failed to get count from record data");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read racer count: %u", race_records->racer_count);
   if(race_records->racer_count > 0) {
     race_records->records = (RaceRecordEntry *) calloc(race_records->racer_count, sizeof(RaceRecordEntry));
     for(size_t i = 0; i < race_records->racer_count; i++) {
@@ -1161,6 +1234,7 @@ bool SaveHandler::readRaceRecords(SDL_IOStream *stream, RaceRecords *race_record
         race_records->records = nullptr;
         return false;
       }
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record entry %zu", i);
     }
   } else {
     race_records->records = nullptr;
@@ -1170,6 +1244,7 @@ bool SaveHandler::readRaceRecords(SDL_IOStream *stream, RaceRecords *race_record
     SDL_Log("Failed to get lap count from record data");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read lap count: %u", race_records->lap_count);
   if(race_records->lap_count > 0) {
     race_records->player_lap_times = (uint32_t *) calloc(race_records->lap_count, sizeof(uint32_t));
     for(size_t i = 0; i < race_records->lap_count; i++) {
@@ -1181,6 +1256,7 @@ bool SaveHandler::readRaceRecords(SDL_IOStream *stream, RaceRecords *race_record
         race_records->player_lap_times = nullptr;
         return false;
       }
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read player lap time %zu: %u", i, race_records->player_lap_times[i]);
     }
   } else {
     race_records->player_lap_times = nullptr;
@@ -1223,21 +1299,25 @@ bool SaveHandler::readLeaguePointsEntry(SDL_IOStream *stream, LeaguePointsEntry 
     SDL_Log("Failed to get points from league points entry");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league points entry points: %u", league_points_entry->points);
 
   if(!Utils::readBoolean(stream, &league_points_entry->is_player)) {
     SDL_Log("Failed to get is player from league points entry");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league points entry is player: %u", league_points_entry->is_player);
 
   if(!Utils::readLeagueIdU32(stream, &league_points_entry->league)) {
     SDL_Log("Failed to get league from league points entry");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league points entry league: %u", league_points_entry->league);
 
   if(!SDL_ReadU32LE(stream, &league_points_entry->last_finish_position)) {
     SDL_Log("Failed to get last finish position from league points entry");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league points entry last finish position: %u", league_points_entry->last_finish_position);
 
   return true;
 }
@@ -1273,11 +1353,17 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     SDL_Log("Failed to get unknown0 from league data");
     return false;
   }
+  #ifdef DEBUG
+  for(size_t i = 0; i < 10; i++) {
+    SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown0[%zu] from league data: %u", i, league_data->unknown0[i]);
+  }
+  #endif
 
   if(!SDL_ReadU32LE(stream, &league_data->record_count)) {
     SDL_Log("Failed to get record count from league data");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read record count from league data: %u", league_data->record_count);
   if(league_data->record_count > 0) {
     league_data->race_records = (RaceRecords *) calloc(league_data->record_count, sizeof(RaceRecords));
     for(size_t i = 0; i < league_data->record_count; i++) {
@@ -1287,6 +1373,7 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
         league_data->race_records = nullptr;
         return false;
       }
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read race record %zu from league data", i);
     }
   } else {
     league_data->race_records = nullptr;
@@ -1300,6 +1387,7 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     }
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read racer count from league data: %u", league_data->racer_count);
 
   if(!SDL_ReadU8(stream, &league_data->unknown1)) {
     SDL_Log("Failed to get unknown1 from league data");
@@ -1309,6 +1397,7 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     }
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown1 from league data: %u", league_data->unknown1);
 
   if(!SDL_ReadU8(stream, &league_data->unknown2)) {
     SDL_Log("Failed to get unknown2 from league data");
@@ -1318,6 +1407,7 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     }
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown2 from league data: %u", league_data->unknown2);
 
   if(!SDL_ReadU8(stream, &league_data->unknown3)) {
     SDL_Log("Failed to get unknown3 from league data");
@@ -1327,6 +1417,7 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     }
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown3 from league data: %u", league_data->unknown3);
 
   if(league_data->racer_count > 0) {
     league_data->league_points_entries = (LeaguePointsEntry *) calloc(league_data->racer_count, sizeof(LeaguePointsEntry));
@@ -1341,6 +1432,7 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
         league_data->league_points_entries = nullptr;
         return false;
       }
+      SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league points entry %zu from league data", i);
     }
   }
 
@@ -1356,9 +1448,10 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     }
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read unknown4 from league data: %u", league_data->unknown4);
 
-  if(!SDL_ReadU32LE(stream, &league_data->unknown5)) {
-    SDL_Log("Failed to get unknown3 from league data");
+  if(!SDL_ReadU32LE(stream, &league_data->league_after)) {
+    SDL_Log("Failed to get league_after from league data");
     if (league_data->race_records) {
       free(league_data->race_records);
       league_data->race_records = nullptr;
@@ -1369,6 +1462,7 @@ bool SaveHandler::readLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     }
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read league_after from league data: %u", league_data->league_after);
 
   if(!SDL_ReadU32LE(stream, &league_data->track_total_count)) {
     SDL_Log("Failed to get track total count from league data");
@@ -1437,8 +1531,8 @@ bool SaveHandler::writeLeagueData(SDL_IOStream *stream, LeagueData *league_data)
     return false;
   }
 
-  if(!SDL_WriteU32LE(stream, league_data->unknown5)) {
-    SDL_Log("Failed to write unknown5 to league data");
+  if(!SDL_WriteU32LE(stream, league_data->league_after)) {
+    SDL_Log("Failed to write league_after to league data");
     return false;
   }
 
@@ -1521,6 +1615,7 @@ bool SaveHandler::readName(SDL_IOStream *stream, std::string *output_string)
     SDL_Log("Name read was empty");
     return false;
   }
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read name: %s", output_string->c_str());
 
   return true;
 }
@@ -1557,7 +1652,7 @@ bool SaveHandler::readTimestamp(SDL_IOStream *stream) {
   // There is a 25569 day difference between unix timestamps and OLE automation format
   SDL_Time timestamp = (ole_timestamp - 25569.0) * 24.0 * 3600.0 * 1e9;
   SDL_TimeToDateTime(timestamp, &this->save_data.timestamp, true);
-  SDL_Log("%02d/%02d/%d %02d:%02d:%02d", this->save_data.timestamp.day, this->save_data.timestamp.month, this->save_data.timestamp.year, this->save_data.timestamp.hour, this->save_data.timestamp.minute, this->save_data.timestamp.second);
+  SDL_LogDebug(SDL_LOG_CATEGORY_APPLICATION, "Read timestamp: %02d/%02d/%d %02d:%02d:%02d", this->save_data.timestamp.day, this->save_data.timestamp.month, this->save_data.timestamp.year, this->save_data.timestamp.hour, this->save_data.timestamp.minute, this->save_data.timestamp.second);
   return true;
 }
 

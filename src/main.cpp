@@ -10,6 +10,9 @@
 #include "SaveHandler.hpp"
 
 int main(int argc, char** argv) {
+  #ifdef DEBUG
+    SDL_SetHint(SDL_HINT_LOGGING, "debug");
+  #endif
   IniHandler menu_ini_handler = IniHandler();
   if (!menu_ini_handler.load("menu.ini", false)) {
     SDL_Log("Could not load menu.ini");

@@ -87,7 +87,7 @@ private:
     uint8_t unknown3;
     LeaguePointsEntry * league_points_entries;  // Count is equal to the amount of racers
     uint32_t unknown4;
-    uint32_t unknown5;
+    uint32_t league_after;
     uint32_t track_total_count;
   } LeagueData;
 
