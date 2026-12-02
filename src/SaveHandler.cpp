@@ -95,7 +95,7 @@ bool SaveHandler::create(const std::string &player_name)
   this->save_data.current_league = 0;
 
   // League general
-  this->save_data.all_leagues_completed = false;
+  this->save_data.all_leagues_completed = true;
   this->save_data.league1_unlocked = false;
   this->save_data.league2_unlocked = false;
   this->save_data.league_introduction_watched = false;
