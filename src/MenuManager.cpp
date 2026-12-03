@@ -19,6 +19,10 @@
 #include "menu/League.hpp"
 #include "menu/Results.hpp"
 
+#define GARAGE_MUSIC_GAIN 0.2f
+#define DEFAULT_MUSIC_GAIN 1.0f
+
+
 MenuManager::MenuManager(IniHandler * menu_ini_handler, IniHandler * game_ini_handler, IniHandler * static_ini_handler)
 {
   this->menu_ini_handler = menu_ini_handler;
@@ -67,9 +71,19 @@ MenuManager::~MenuManager()
 Action MenuManager::update(std::vector<Input> inputs)
 {
   if (this->playing_music) {
+    if (current_menu == Menu::GARAGE) {
+      if(SDL_GetAudioStreamGain(this->music_stream) != GARAGE_MUSIC_GAIN) {
+        SDL_SetAudioStreamGain(this->music_stream, GARAGE_MUSIC_GAIN);
+      }
+    } else {
+      if(SDL_GetAudioStreamGain(this->music_stream) != DEFAULT_MUSIC_GAIN) {
+        SDL_SetAudioStreamGain(this->music_stream, DEFAULT_MUSIC_GAIN);
+      }
+    }
     if (SDL_GetAudioStreamQueued(this->music_stream) < (int)this->music_length) {
       SDL_PutAudioStreamData(this->music_stream, this->music_buffer, this->music_length);
     }
+
   }
   Action action = Action::NONE;
   for(Input input : inputs) {

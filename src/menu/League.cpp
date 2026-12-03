@@ -13,7 +13,7 @@ League::League(IniHandler * game_ini_handler, IniHandler * static_ini_handler)
   // Items are added from bottom left to top right
   this->ui_elements.push_back(new UiButton(10.0f, 415.0f, 100.0f, 50.0f, "Exit", Action::OPEN_RACE_MENU));
   this->ui_elements.push_back(new UiButton(10.0f, 360.0f, 100.0f, 50.0f, "Start", Action::START));
-  this->ui_elements.push_back(new UiButton(10.0f, 305.0f, 100.0f, 50.0f, "Options", Action::OPEN_OPTIONS));
+  this->ui_elements.push_back(new UiButton(10.0f, 305.0f, 100.0f, 50.0f, "Garage", Action::OPEN_GARAGE));
   this->ui_elements.push_back(new UiButton(10.0f, 250.0f, 100.0f, 50.0f, "Hall of Fame", Action::OPEN_HALL_OF_FAME));
 
   this->ui_elements.push_back(new UiRectangle(215.0f, 96.0f, 414.0f, 131.0f, {71, 110, 23, 200}));
