@@ -23,11 +23,12 @@
 #define DEFAULT_MUSIC_GAIN 1.0f
 
 
-MenuManager::MenuManager(IniHandler * menu_ini_handler, IniHandler * game_ini_handler, IniHandler * static_ini_handler)
+MenuManager::MenuManager(IniHandler * menu_ini_handler, IniHandler * game_ini_handler, IniHandler * static_ini_handler, SaveHandler * save_handler)
 {
   this->menu_ini_handler = menu_ini_handler;
   this->game_ini_handler = game_ini_handler;
   this->static_ini_handler = static_ini_handler;
+  this->save_handler = save_handler;
   if (this->menu_ini_handler->getBool("general", "firsttime")) {
     this->game_ini_handler->setValue("player", "finished", 0);
     this->current_menu = Menu::RACE_MENU;

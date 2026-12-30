@@ -10,10 +10,11 @@
 #include "Action.hpp"
 #include "Input.hpp"
 #include "IniHandler.hpp"
+#include "SaveHandler.hpp"
 
 class MenuManager {
 public:
-  MenuManager(IniHandler * menu_ini_handler, IniHandler * game_ini_handler,  IniHandler * static_ini_handler);
+  MenuManager(IniHandler * menu_ini_handler, IniHandler * game_ini_handler,  IniHandler * static_ini_handler, SaveHandler * save_handler);
   ~MenuManager();
 
   Action update(std::vector<Input> inputs);
@@ -27,6 +28,8 @@ private:
   IniHandler * menu_ini_handler = NULL;
   IniHandler * game_ini_handler = NULL;
   IniHandler * static_ini_handler = NULL;
+
+  SaveHandler * save_handler = NULL;
 
   Menu current_menu = Menu::RACE_MENU;
 

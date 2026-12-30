@@ -5,7 +5,9 @@
 
 #include <string>
 #include <stdint.h>
+
 #include "constants.hpp"
+#include "IniHandler.hpp"
 
 class SaveHandler {
 public:
@@ -19,6 +21,9 @@ public:
 private:
   const std::string file_name = "Current.rcr";
   const std::string player_name = "Player";
+
+  IniHandler * game_ini_handler = NULL;
+  IniHandler * raser_ini_handler = NULL;
 
   typedef struct OwnedCar {
     uint32_t damage_percentage;
@@ -131,6 +136,9 @@ private:
 
   bool readSaveData(SDL_IOStream * stream);
   bool writeSaveData(SDL_IOStream * stream);
+
+  bool writeGameIni();
+  bool writeRaserIni();
 
   bool readOwnedCars(SDL_IOStream * stream);
   bool writeOwnedCars(SDL_IOStream * stream);

@@ -81,7 +81,7 @@ int main(int argc, char** argv) {
   }
 
   InputManager input_manager = InputManager(renderer);
-  MenuManager menu_manager = MenuManager(&menu_ini_handler, &game_ini_handler, &static_ini_handler);
+  MenuManager menu_manager = MenuManager(&menu_ini_handler, &game_ini_handler, &static_ini_handler, &save_handler);
 
   bool running = true;
   Action action;

@@ -730,6 +730,60 @@ bool SaveHandler::writeSaveData(SDL_IOStream *stream)
   return true;
 }
 
+bool SaveHandler::writeGameIni()
+{
+  if (!this->game_ini_handler) {
+    this->game_ini_handler = new IniHandler();
+    if (!this->game_ini_handler->load("game.ini", false)) {
+      SDL_Log("Could not load game.ini");
+      return false;
+    }
+  }
+
+  this->game_ini_handler->write();
+  return true;
+}
+
+bool SaveHandler::writeRaserIni()
+{
+  if (!this->loaded) {
+    SDL_Log("Cannot write raser.ini when the save data hasn't been loaded");
+    return false;
+  }
+  if (!this->raser_ini_handler) {
+    this->raser_ini_handler = new IniHandler();
+    if (!this->raser_ini_handler->load("raser.ini", false)) {
+      SDL_Log("Could not load raser.ini");
+      return false;
+    }
+  }
+
+  this->raser_ini_handler->setValue("program", "resolution", (int) this->save_data.settings.resolution_id);
+
+  Settings * settings = &this->save_data.settings;
+
+  if (settings->sound_fx_enabled) {
+    this->raser_ini_handler->setValue("sound", "sfxvolume", (int) settings->sound_fx_volume);
+  } else {
+    this->raser_ini_handler->setValue("sound", "sfxvolume", 0);
+  }
+
+  if (settings->music_enabled) {
+    this->raser_ini_handler->setValue("sound", "musicvolume", (int) settings->music_volume);
+  } else {
+    this->raser_ini_handler->setValue("sound", "musicvolume", 0);
+  }
+
+  if (settings->police_sound_enabled) {
+    this->raser_ini_handler->setValue("sound", "policevolume", (int) settings->police_volume);
+  } else {
+    this->raser_ini_handler->setValue("sound", "policevolume", 0);
+  }
+
+  this->raser_ini_handler->write();
+  return true;
+}
+
 bool SaveHandler::readOwnedCars(SDL_IOStream *stream)
 {
   if(!SDL_ReadU32LE(stream, &this->save_data.owned_car_count)) {
