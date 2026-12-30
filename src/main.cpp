@@ -29,7 +29,11 @@ int main(int argc, char** argv) {
     menu_ini_handler.setValue("general", "firsttime", "1");
   } else {
     SDL_Log("Please provide either /FirstTime or /Default as argument");
-    return 2;
+    #ifdef DEBUG
+      menu_ini_handler.setValue("general", "firsttime", "1");
+    #else
+      return 2;
+    #endif
   }
 
   IniHandler game_ini_handler = IniHandler();
